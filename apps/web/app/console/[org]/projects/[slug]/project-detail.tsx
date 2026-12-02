@@ -60,7 +60,7 @@ export function ProjectDetail({ project }: { project: ProjectWithCount }) {
   ];
 
   return (
-    <div className="flex flex-col min-h-0 flex-1 overflow-y-auto">
+    <div className="flex flex-col min-h-0">
       <div className="bg-background px-5 sm:px-6 pt-5 pb-4">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
           <div className="min-w-0">
@@ -106,7 +106,7 @@ export function ProjectDetail({ project }: { project: ProjectWithCount }) {
         </div>
       </div>
 
-      <div className="sticky top-0 z-20 border-b border-border bg-background/95 backdrop-blur-xs px-5 sm:px-6">
+      <div className="sticky top-[52px] z-20 border-b border-border bg-background/95 backdrop-blur-sm px-5 sm:px-6">
         <div role="tablist" aria-label="Project sections" className="flex gap-0 overflow-x-auto -mb-px">
           {tabs.map((t) => (
             <button

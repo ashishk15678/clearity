@@ -66,8 +66,6 @@ type Org = {
 
 type MyMembership = { id: string; role: string; userId: string };
 
-// ─── Role helpers ─────────────────────────────────────────────────────────────
-
 const ROLE_RANK: Record<string, number> = {
   OWNER: 4,
   ADMIN: 3,

@@ -3,7 +3,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { Topbar } from "@/components/dashboard/topbar";
 import { TeamsView } from "./teams-view";
-import { trpc, getQueryClient, HydrateClient } from "@/trpc/server";
+import { trpc, getQueryClient } from "@/trpc/server";
 
 export const metadata = { title: "Teams · Clarity" };
 
@@ -18,16 +18,10 @@ export default async function TeamsPage({
 
   const qc = getQueryClient();
 
-  // Both are prefetched by the layout — cache hits, zero DB queries here.
   const membership = await qc.fetchQuery(
     trpc.org.membership.queryOptions({ orgSlug }),
   );
   if (!membership) notFound();
-
-  // Prefetch the full org (members + teams + invites) for TeamsView.
-  // TeamsView's mutations already invalidate trpc.org.bySlug so the cache
-  // stays consistent after role changes, team creates, etc.
-  await qc.prefetchQuery(trpc.org.bySlug.queryOptions({ slug: orgSlug }));
 
   const org = await qc.fetchQuery(
     trpc.org.bySlug.queryOptions({ slug: orgSlug }),
@@ -35,19 +29,17 @@ export default async function TeamsPage({
   if (!org) notFound();
 
   return (
-    <HydrateClient>
-      <div className="flex flex-col">
-        <Topbar title="Teams" />
-        <TeamsView
-          org={org}
-          myMembership={{
-            id: membership.id,
-            role: membership.role,
-            userId: session.user.id,
-          }}
-          currentUserId={session.user.id}
-        />
-      </div>
-    </HydrateClient>
+    <div className="flex flex-col">
+      <Topbar title="Teams" />
+      <TeamsView
+        org={org}
+        myMembership={{
+          id: membership.id,
+          role: membership.role,
+          userId: session.user.id,
+        }}
+        currentUserId={session.user.id}
+      />
+    </div>
   );
 }

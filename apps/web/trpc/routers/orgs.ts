@@ -39,9 +39,23 @@ export const OrgRouter = createTRPCRouter({
             },
             orderBy: { createdAt: "asc" },
           },
-          teams: { include: { _count: { select: { members: true } } } },
+          teams: {
+            include: {
+              members: {
+                include: {
+                  member: {
+                    include: {
+                      user: { select: { id: true, name: true, email: true, image: true } },
+                    },
+                  },
+                },
+              },
+              _count: { select: { members: true } },
+            },
+          },
           invites: {
             where: { acceptedAt: null, expiresAt: { gt: new Date() } },
+            include: { invitedBy: { select: { name: true, email: true } } },
           },
           _count: { select: { projects: true } },
         },

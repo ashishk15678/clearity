@@ -196,7 +196,9 @@ export const projectsRouter = createTRPCRouter({
     .input(z.object({ projectId: z.string() }))
     .query(async ({ ctx, input }) => {
       await requireProjectAccess(ctx.user.id, input.projectId);
-      // Use raw query since schema is ahead of generated client
+      // Raw query — schema has both old (key) and new (keyId/secretHash) columns.
+      // Only return rows that have been created with the new HMAC scheme (keyId not null).
+      // Old v1 rows will not appear in the list; revoke them from the DB directly.
       const rows = await prisma.$queryRaw<{
         id: string;
         name: string;
@@ -209,6 +211,7 @@ export const projectsRouter = createTRPCRouter({
         FROM api_key
         WHERE "projectId" = ${input.projectId}
           AND "revokedAt" IS NULL
+          AND "keyId" IS NOT NULL
         ORDER BY "createdAt" DESC
       `;
       return rows;
